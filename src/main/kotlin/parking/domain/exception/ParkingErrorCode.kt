@@ -1,0 +1,13 @@
+package parking.domain.exception
+
+enum class ParkingErrorCode {
+    INVALID_REQUEST,
+    INVALID_EXIT_TIME,
+    PARKING_SESSION_NOT_FOUND,
+    PARKING_SPOT_NOT_FOUND,
+    SECTOR_NOT_FOUND,
+    PARKING_SPOT_OCCUPIED,
+    SECTOR_FULL,
+    INVALID_EVENT_STATE,
+    INTERNAL_ERROR
+}

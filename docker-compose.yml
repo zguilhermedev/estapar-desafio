@@ -1,0 +1,57 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: estapar-garage-mysql
+    environment:
+      MYSQL_DATABASE: garage
+      MYSQL_USER: garage
+      MYSQL_PASSWORD: garage
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  simulator:
+    image: cfontes0estapar/garage-sim:1.0.0
+    container_name: estapar-garage-simulator
+    environment:
+      EXTERNAL_API_URL: http://app:3003/webhook
+      CLIENT_WEBHOOK_URL: http://app:3003/webhook
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q ':0BB8' /proc/net/tcp"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  app:
+    build:
+      context: .
+    container_name: estapar-garage-app
+    environment:
+      DATASOURCES_DEFAULT_URL: jdbc:mysql://mysql:3306/garage?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DATASOURCES_DEFAULT_USERNAME: garage
+      DATASOURCES_DEFAULT_PASSWORD: garage
+      SIMULATOR_URL: http://simulator:3000
+    ports:
+      - "3003:3003"
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q ':0BBB' /proc/net/tcp /proc/net/tcp6"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    depends_on:
+      mysql:
+        condition: service_healthy
+      simulator:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
