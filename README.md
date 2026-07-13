@@ -319,18 +319,3 @@ A imagem `cfontes0estapar/garage-sim:1.0.0` apresentou diferencas em relacao aos
 O Compose configura as duas variaveis do webhook. O backend suporta os dois formatos de timestamp e o nome real `base_price`.
 
 O simulador tambem exibe uma receita propria para permanencias de poucos segundos. A aplicacao mantem a regra explicita do desafio: os primeiros 30 minutos sao gratuitos. A fonte de verdade da entrega e a receita persistida no MySQL e retornada por `/revenue`.
-
-## Limites atuais e evolucao para alto volume
-
-A implementacao atual e sincrona e adequada ao escopo do teste. Para carga elevada, os proximos pontos seriam:
-
-1. Substituir a contagem seguida de atualizacao por reserva atomica de vaga ou contador transacional por setor.
-2. Adicionar identificador e deduplicacao persistente para todos os eventos, nao apenas `ENTRY` repetido.
-3. Receber eventos rapidamente e processa-los por fila, com retry, dead-letter queue e controle de ordenacao por placa.
-4. Usar outbox transacional para publicar eventos sem perder consistencia com o banco.
-5. Manter agregados diarios ou cache para faturamento com alto volume de historico.
-6. Executar multiplas instancias stateless do backend com balanceamento de carga.
-7. Adicionar metricas, tracing, alertas e testes de carga para medir throughput e contencao.
-8. Particionar ou arquivar sessoes e receitas antigas conforme o crescimento do historico.
-
-Essas evolucoes podem ser introduzidas nos repositorios e services sem alterar os contratos HTTP atuais.
